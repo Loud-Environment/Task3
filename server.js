@@ -6,15 +6,21 @@ const PORT = process.env.PORT || 8000;
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host}`);
-
   const queryObj = Object.fromEntries(urlObj.searchParams);
 
   if (urlObj.pathname === "/api/fedor_trishkin_gmail_com") {
     if (req.method === "GET") {
-      const x = queryObj.x;
-      const y = queryObj.y;
-      const LCM = JSON.stringify(countLCM(x, y));
-      sendResponse(res, 200, "text/plain", LCM);
+      const x = BigInt(queryObj.x);
+      const y = BigInt(queryObj.y);
+
+      console.log(x, y);
+
+      if (Number.isInteger(x) && x > 0 && Number.isInteger(y) && y > 0) {
+        const LCM = countLCM(x, y).toString();
+        sendResponse(res, 200, "text/plain", LCM);
+      } else {
+        sendResponse(res, 200, "text/plain", "NaN");
+      }
     } else if (req.method !== "GET") {
       sendResponse(res, 405, "text/plain", "Error: Method not allowed");
     } else {
