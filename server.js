@@ -11,13 +11,15 @@ const server = http.createServer((req, res) => {
 
     if (urlObj.pathname === "/api/fedor_trishkin_gmail_com") {
       if (req.method === "GET") {
-        const x = BigInt(queryObj.x);
-        const y = BigInt(queryObj.y);
+        const x = queryObj.x;
+        const y = queryObj.y;
 
         const naturalNumRegExp = /^[1-9]\d*$/;
 
         if (naturalNumRegExp.test(x) && naturalNumRegExp.test(y)) {
-          const LCM = countLCM(x, y).toString();
+          const convertedX = BigInt(x);
+          const convertedY = BigInt(y);
+          const LCM = countLCM(convertedX, convertedY).toString();
           sendResponse(res, 200, "text/plain", LCM);
         } else {
           sendResponse(res, 200, "text/plain", "NaN");
@@ -36,11 +38,12 @@ const server = http.createServer((req, res) => {
       sendResponse(res, 404, "text/plain", "Error: page not found");
     }
   } catch (err) {
+    console.log(err);
     sendResponse(
       res,
       500,
       "text/plain",
-      `Error ${err}: Something went wrong. Please try again.`,
+      `Error: Something went wrong. Please try again.`,
     );
   }
 });
