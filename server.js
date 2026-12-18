@@ -1,35 +1,32 @@
 import http from "node:http";
+import { sendResponse } from "./utils/sendResponse.js";
+import { countLCM } from "./utils/countLCM.js";
 
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host}`);
 
   const queryObj = Object.fromEntries(urlObj.searchParams);
 
-  console.log(queryObj);
-
-  if (req.url.startsWith("/api/fedor_trishkin_gmail_com")) {
+  if (urlObj.pathname === "/api/fedor_trishkin_gmail_com") {
     if (req.method === "GET") {
-      try {
-        // Здесь будет код с логикий подсчёта НОК
-        res.statusCode = 200;
-        res.setHeader("Content-Type", "text/plain");
-        res.end("123");
-      } catch (err) {
-        console.log(err);
-      }
+      const x = queryObj.x;
+      const y = queryObj.y;
+      const LCM = JSON.stringify(countLCM(x, y));
+      sendResponse(res, 200, "text/plain", LCM);
+    } else if (req.method !== "GET") {
+      sendResponse(res, 405, "text/plain", "Error: Method not allowed");
     } else {
-      console.error("Error: wrong endpoint");
-      res.statusCode = 404;
-      res.setHeader("Content-Type", "text/plain");
-      res.end("Error: page not found");
+      sendResponse(
+        res,
+        404,
+        "text/plain",
+        "Error: Page not found, wrong endpoint is used",
+      );
     }
   } else {
-    console.error("Error: wrong endpoint"); /* Повтор надо оптимизировать */
-    res.statusCode = 404;
-    res.setHeader("Content-Type", "text/plain");
-    res.end("Error: page not found");
+    sendResponse(res, 404, "text/plain", "Error: page not found");
   }
 });
 
