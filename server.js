@@ -5,34 +5,43 @@ import { countLCM } from "./utils/countLCM.js";
 const PORT = process.env.PORT || 8000;
 
 const server = http.createServer((req, res) => {
-  const urlObj = new URL(req.url, `http://${req.headers.host}`);
-  const queryObj = Object.fromEntries(urlObj.searchParams);
+  try {
+    const urlObj = new URL(req.url, `http://${req.headers.host}`);
+    const queryObj = Object.fromEntries(urlObj.searchParams);
 
-  if (urlObj.pathname === "/api/fedor_trishkin_gmail_com") {
-    if (req.method === "GET") {
-      const x = BigInt(queryObj.x);
-      const y = BigInt(queryObj.y);
+    if (urlObj.pathname === "/api/fedor_trishkin_gmail_com") {
+      if (req.method === "GET") {
+        const x = BigInt(queryObj.x);
+        const y = BigInt(queryObj.y);
 
-      console.log(x, y);
+        const naturalNumRegExp = /^[1-9]\d*$/;
 
-      if (Number.isInteger(x) && x > 0 && Number.isInteger(y) && y > 0) {
-        const LCM = countLCM(x, y).toString();
-        sendResponse(res, 200, "text/plain", LCM);
+        if (naturalNumRegExp.test(x) && naturalNumRegExp.test(y)) {
+          const LCM = countLCM(x, y).toString();
+          sendResponse(res, 200, "text/plain", LCM);
+        } else {
+          sendResponse(res, 200, "text/plain", "NaN");
+        }
+      } else if (req.method !== "GET") {
+        sendResponse(res, 405, "text/plain", "Error: Method not allowed");
       } else {
-        sendResponse(res, 200, "text/plain", "NaN");
+        sendResponse(
+          res,
+          404,
+          "text/plain",
+          "Error: Page not found, wrong endpoint is used",
+        );
       }
-    } else if (req.method !== "GET") {
-      sendResponse(res, 405, "text/plain", "Error: Method not allowed");
     } else {
-      sendResponse(
-        res,
-        404,
-        "text/plain",
-        "Error: Page not found, wrong endpoint is used",
-      );
+      sendResponse(res, 404, "text/plain", "Error: page not found");
     }
-  } else {
-    sendResponse(res, 404, "text/plain", "Error: page not found");
+  } catch (err) {
+    sendResponse(
+      res,
+      500,
+      "text/plain",
+      `Error ${err}: Something went wrong. Please try again.`,
+    );
   }
 });
 
